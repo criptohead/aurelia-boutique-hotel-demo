@@ -1,0 +1,1928 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aurelia Boutique Hotel | Gestión & Reservas</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Cormorant Garamond (Editorial Serif) + Plus Jakarta Sans (Clean UI) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Font Awesome para iconografía elegante -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            cream: '#FAF8F5',
+            ivory: '#F3EFEA',
+            sage: {
+              900: '#1B2E28',
+              800: '#243C34',
+              700: '#314F45',
+              100: '#E6ECEA'
+            },
+            gold: {
+              500: '#B8955A',
+              600: '#9E7C44',
+              100: '#F5EFE4'
+            },
+            terracotta: {
+              500: '#C46D53',
+              100: '#F9ECE8'
+            },
+            charcoal: '#1F2421'
+          },
+          fontFamily: {
+            serif: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif']
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-cream text-charcoal font-sans antialiased selection:bg-gold-500 selection:text-white min-h-screen flex flex-col">
+
+  <!-- BARRA SUPERIOR DE NAVEGACIÓN Y SELECTOR DE ROL -->
+  <header class="sticky top-0 z-40 bg-cream/95 backdrop-blur-md border-b border-stone-200/80 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col md:flex-row items-center justify-between py-3 gap-3">
+        
+        <!-- Marca / Identidad del Hotel -->
+        <div class="flex items-center gap-3 w-full md:w-auto justify-between">
+          <div class="flex items-center gap-3 cursor-pointer" onclick="switchRole('client')">
+            <div class="w-10 h-10 rounded-xl bg-sage-900 text-gold-500 flex items-center justify-center shadow-md">
+              <i class="fa-solid fa-crown text-lg"></i>
+            </div>
+            <div>
+              <h1 class="font-serif text-2xl font-bold tracking-tight text-sage-900 leading-none">AURELIA</h1>
+              <p class="text-[11px] uppercase tracking-[0.2em] text-stone-500 font-medium mt-0.5">Boutique Hotel & Spa</p>
+            </div>
+          </div>
+
+          <!-- Botón Reset Móvil -->
+          <button onclick="openResetModal()" title="Restaurar datos de demostración"
+            class="md:hidden px-3 py-2 rounded-xl border border-stone-300 text-stone-600 hover:bg-ivory transition text-xs font-semibold flex items-center gap-1.5">
+            <i class="fa-solid fa-rotate-right"></i>
+            <span>Reiniciar Demo</span>
+          </button>
+        </div>
+
+        <!-- Switcher de Roles Central -->
+        <div class="flex items-center bg-ivory p-1.5 rounded-2xl border border-stone-200/90 shadow-inner w-full md:w-auto justify-center">
+          <button id="btn-role-client" onclick="switchRole('client')"
+            class="flex-1 md:flex-none flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold transition-all duration-200 bg-sage-900 text-white shadow-sm">
+            <i class="fa-solid fa-suitcase-rolling text-gold-500"></i>
+            <span>Vista Cliente</span>
+          </button>
+          <button id="btn-role-admin" onclick="switchRole('admin')"
+            class="flex-1 md:flex-none flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold transition-all duration-200 text-stone-600 hover:text-sage-900">
+            <i class="fa-solid fa-sliders text-terracotta-500"></i>
+            <span>Panel Administrador</span>
+            <span id="admin-badge-pending" class="hidden ml-1 px-2 py-0.5 text-[11px] font-bold rounded-full bg-terracotta-500 text-white">0</span>
+          </button>
+        </div>
+
+        <!-- Acciones Secundarias Escritorio -->
+        <div class="hidden md:flex items-center gap-3">
+          <button id="nav-my-bookings-btn" onclick="scrollToMyBookings()"
+            class="px-4 py-2 rounded-xl text-sm font-medium text-sage-900 hover:bg-ivory border border-transparent hover:border-stone-200 transition flex items-center gap-2">
+            <i class="fa-regular fa-calendar-check text-gold-600"></i>
+            <span>Mis Reservas</span>
+            <span id="client-bookings-count" class="px-2 py-0.5 text-xs rounded-full bg-gold-100 text-gold-600 font-bold">0</span>
+          </button>
+          <button onclick="openResetModal()"
+            class="px-3.5 py-2 rounded-xl border border-stone-300 text-stone-600 hover:text-sage-900 hover:bg-ivory transition text-xs font-semibold flex items-center gap-2"
+            title="Restaurar datos iniciales de prueba">
+            <i class="fa-solid fa-rotate-right"></i>
+            <span>Reiniciar Demo</span>
+          </button>
+        </div>
+
+      </div>
+    </div>
+  </header>
+
+  <!-- NOTIFICACIÓN TOAST FLOTANTE -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- ===================================================================== -->
+  <!-- VISTA 1: CLIENTE                                                      -->
+  <!-- ===================================================================== -->
+  <main id="view-client" class="flex-1">
+    
+    <!-- HERO EDITORIAL + BUSCADOR RÁPIDO -->
+    <section class="relative bg-sage-900 text-cream overflow-hidden">
+      <div class="absolute inset-0 opacity-20 bg-[radial-gradient(circle_at_top_right,_var(--tw-gradient-stops))] from-gold-500 via-transparent to-transparent"></div>
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 md:py-20 relative z-10">
+        <div class="max-w-3xl">
+          <span class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-sage-800/90 border border-gold-500/30 text-gold-500 text-xs font-semibold uppercase tracking-widest mb-4">
+            <i class="fa-solid fa-sparkles"></i> Hospitalidad Contemporánea
+          </span>
+          <h2 class="font-serif text-4xl sm:text-5xl lg:text-6xl font-semibold tracking-tight leading-[1.1] text-white">
+            Un santuario de calma, diseño y confort atemporal.
+          </h2>
+          <p class="mt-4 text-stone-300 text-base sm:text-lg max-w-2xl leading-relaxed">
+            Descubre suites curadas con materiales nobles, gastronomía de autor y vistas privilegiadas. Reserva tu estancia en segundos.
+          </p>
+        </div>
+
+        <!-- Buscador Rápido Flotante -->
+        <div class="mt-8 md:mt-10 bg-white text-charcoal p-4 sm:p-6 rounded-3xl shadow-2xl border border-stone-100">
+          <form id="hero-search-form" onsubmit="handleHeroSearch(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 items-end">
+            <div>
+              <label class="block text-xs font-bold uppercase tracking-wider text-stone-500 mb-1.5">Check-in</label>
+              <input type="date" id="search-checkin" required
+                class="w-full px-3.5 py-2.5 rounded-xl bg-cream border border-stone-200 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-gold-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold uppercase tracking-wider text-stone-500 mb-1.5">Check-out</label>
+              <input type="date" id="search-checkout" required
+                class="w-full px-3.5 py-2.5 rounded-xl bg-cream border border-stone-200 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-gold-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold uppercase tracking-wider text-stone-500 mb-1.5">Huéspedes</label>
+              <select id="search-guests"
+                class="w-full px-3.5 py-2.5 rounded-xl bg-cream border border-stone-200 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-gold-500">
+                <option value="1">1 Huésped</option>
+                <option value="2" selected>2 Huéspedes</option>
+                <option value="3">3 Huéspedes</option>
+                <option value="4">4+ Huéspedes</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold uppercase tracking-wider text-stone-500 mb-1.5">Categoría</label>
+              <select id="search-category"
+                class="w-full px-3.5 py-2.5 rounded-xl bg-cream border border-stone-200 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-gold-500">
+                <option value="all">Todas las categorías</option>
+                <option value="Suite">Suites</option>
+                <option value="Deluxe">Deluxe & Estudio</option>
+                <option value="Villa">Villas Privadas</option>
+              </select>
+            </div>
+            <div>
+              <button type="submit"
+                class="w-full py-3 px-5 rounded-xl bg-sage-900 hover:bg-sage-800 text-white font-semibold text-sm transition shadow-md flex items-center justify-center gap-2">
+                <i class="fa-solid fa-magnifying-glass text-gold-500"></i>
+                <span>Buscar Disponibilidad</span>
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- CATÁLOGO DE HABITACIONES -->
+    <section id="catalog-section" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 md:py-16">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+        <div>
+          <p class="text-xs font-bold uppercase tracking-[0.2em] text-gold-600 mb-1">Colección Privada</p>
+          <h3 class="font-serif text-3xl sm:text-4xl font-semibold text-sage-900">Nuestras Habitaciones & Suites</h3>
+        </div>
+
+        <!-- Filtros rápidos -->
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="setCatalogFilter('all')" data-filter="all"
+            class="catalog-filter-btn px-4 py-2 rounded-xl text-xs font-semibold bg-sage-900 text-white transition">
+            Todas
+          </button>
+          <button onclick="setCatalogFilter('available')" data-filter="available"
+            class="catalog-filter-btn px-4 py-2 rounded-xl text-xs font-semibold bg-ivory text-stone-700 hover:bg-stone-200 transition">
+            Solo Disponibles
+          </button>
+          <button onclick="setCatalogFilter('Suite')" data-filter="Suite"
+            class="catalog-filter-btn px-4 py-2 rounded-xl text-xs font-semibold bg-ivory text-stone-700 hover:bg-stone-200 transition">
+            Suites
+          </button>
+          <button onclick="setCatalogFilter('Deluxe')" data-filter="Deluxe"
+            class="catalog-filter-btn px-4 py-2 rounded-xl text-xs font-semibold bg-ivory text-stone-700 hover:bg-stone-200 transition">
+            Deluxe & Estudio
+          </button>
+          <button onclick="setCatalogFilter('Villa')" data-filter="Villa"
+            class="catalog-filter-btn px-4 py-2 rounded-xl text-xs font-semibold bg-ivory text-stone-700 hover:bg-stone-200 transition">
+            Villas
+          </button>
+        </div>
+      </div>
+
+      <!-- Grid de Tarjetas de Habitaciones -->
+      <div id="rooms-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7"></div>
+    </section>
+
+    <!-- SECCIÓN MIS RESERVAS (CLIENTE) -->
+    <section id="my-bookings-section" class="bg-ivory/80 border-t border-stone-200/80 py-14">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
+          <div>
+            <p class="text-xs font-bold uppercase tracking-[0.2em] text-terracotta-500 mb-1">Portal del Huésped</p>
+            <h3 class="font-serif text-3xl font-semibold text-sage-900">Mis Reservas</h3>
+            <p class="text-sm text-stone-600 mt-1">Consulta el estado de tus estancias o busca por correo electrónico o código de reserva.</p>
+          </div>
+
+          <!-- Buscador de reservas por correo o código -->
+          <div class="flex flex-col sm:flex-row gap-2 w-full md:w-auto">
+            <div class="relative flex-1 sm:w-72">
+              <i class="fa-solid fa-envelope absolute left-3.5 top-1/2 -translate-y-1/2 text-stone-400 text-sm"></i>
+              <input type="text" id="client-lookup-input" oninput="renderClientBookings()"
+                placeholder="Buscar por email o código (ej. HTL-...)..."
+                class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-white border border-stone-300 text-sm focus:outline-none focus:ring-2 focus:ring-gold-500" />
+            </div>
+            <button onclick="document.getElementById('client-lookup-input').value=''; renderClientBookings();"
+              class="px-4 py-2.5 rounded-xl bg-white border border-stone-300 text-xs font-semibold text-stone-600 hover:bg-stone-100 transition">
+              Ver Todas
+            </button>
+          </div>
+        </div>
+
+        <!-- Lista de reservas del cliente -->
+        <div id="client-bookings-list" class="grid grid-cols-1 md:grid-cols-2 gap-5"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- VISTA 2: PANEL ADMINISTRADOR                                          -->
+  <!-- ===================================================================== -->
+  <main id="view-admin" class="hidden flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-10">
+    
+    <!-- Encabezado Admin -->
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
+      <div>
+        <div class="flex items-center gap-2">
+          <span class="px-2.5 py-0.5 rounded-md bg-sage-900 text-gold-500 text-[11px] font-bold uppercase tracking-wider">Recepción & Gerencia</span>
+          <span class="text-xs text-stone-500 flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span> Sincronizado en vivo</span>
+        </div>
+        <h2 class="font-serif text-3xl sm:text-4xl font-semibold text-sage-900 mt-1">Panel de Control Operativo</h2>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-3">
+        <button onclick="openAddRoomModal()"
+          class="px-4 py-2.5 rounded-xl bg-sage-900 hover:bg-sage-800 text-white text-sm font-semibold shadow-sm transition flex items-center gap-2">
+          <i class="fa-solid fa-plus text-gold-500"></i>
+          <span>Nueva Habitación</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- KPIs EN TIEMPO REAL -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-8">
+      <!-- KPI 1: Ocupación -->
+      <div class="bg-white p-5 rounded-2xl border border-stone-200/80 shadow-sm flex flex-col justify-between">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold uppercase tracking-wider text-stone-500">Tasa de Ocupación</span>
+          <div class="w-9 h-9 rounded-xl bg-sage-100 text-sage-900 flex items-center justify-center">
+            <i class="fa-solid fa-chart-pie"></i>
+          </div>
+        </div>
+        <div class="mt-3 flex items-baseline gap-2">
+          <span id="kpi-occupancy" class="font-serif text-3xl font-bold text-sage-900">0%</span>
+          <span id="kpi-occupancy-sub" class="text-xs text-stone-500">0 de 0 hab.</span>
+        </div>
+        <div class="w-full h-2 bg-stone-100 rounded-full overflow-hidden mt-3">
+          <div id="kpi-occupancy-bar" class="h-full bg-sage-900 rounded-full transition-all duration-500" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <!-- KPI 2: Ingresos Totales con Selector Día / Semana / Mes / Año -->
+      <div class="bg-white p-5 rounded-2xl border border-stone-200/80 shadow-sm flex flex-col justify-between">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-xs font-bold uppercase tracking-wider text-stone-500">Ingresos (COP)</span>
+          <div class="flex items-center bg-ivory p-0.5 rounded-lg border border-stone-200/80">
+            <button onclick="setRevenuePeriod('day')" data-revperiod="day"
+              class="rev-period-btn px-2 py-0.5 rounded-md text-[10px] font-bold bg-sage-900 text-white transition">Día</button>
+            <button onclick="setRevenuePeriod('week')" data-revperiod="week"
+              class="rev-period-btn px-2 py-0.5 rounded-md text-[10px] font-bold text-stone-600 hover:text-sage-900 transition">Sem</button>
+            <button onclick="setRevenuePeriod('month')" data-revperiod="month"
+              class="rev-period-btn px-2 py-0.5 rounded-md text-[10px] font-bold text-stone-600 hover:text-sage-900 transition">Mes</button>
+            <button onclick="setRevenuePeriod('year')" data-revperiod="year"
+              class="rev-period-btn px-2 py-0.5 rounded-md text-[10px] font-bold text-stone-600 hover:text-sage-900 transition">Año</button>
+          </div>
+        </div>
+        <div class="mt-3 flex items-baseline gap-2 flex-wrap">
+          <span id="kpi-revenue" class="font-serif text-2xl sm:text-3xl font-bold text-sage-900">$ 0</span>
+          <span id="kpi-revenue-badge" class="text-[11px] text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full font-semibold">Hoy</span>
+        </div>
+        <p id="kpi-revenue-sub" class="text-xs text-stone-500 mt-3">0 reservas válidas en este periodo</p>
+      </div>
+
+      <!-- KPI 3: Reservas Activas -->
+      <div class="bg-white p-5 rounded-2xl border border-stone-200/80 shadow-sm flex flex-col justify-between">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold uppercase tracking-wider text-stone-500">Reservas Activas</span>
+          <div class="w-9 h-9 rounded-xl bg-terracotta-100 text-terracotta-500 flex items-center justify-center">
+            <i class="fa-solid fa-calendar-check"></i>
+          </div>
+        </div>
+        <div class="mt-3 flex items-baseline gap-2">
+          <span id="kpi-active-bookings" class="font-serif text-3xl font-bold text-sage-900">0</span>
+          <span id="kpi-pending-count" class="text-xs font-semibold text-terracotta-500">0 pendientes</span>
+        </div>
+        <p class="text-xs text-stone-500 mt-3">Confirmadas y en curso (Check-in)</p>
+      </div>
+
+      <!-- KPI 4: Disponibles Hoy -->
+      <div class="bg-white p-5 rounded-2xl border border-stone-200/80 shadow-sm flex flex-col justify-between">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold uppercase tracking-wider text-stone-500">Disponibles Hoy</span>
+          <div class="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center">
+            <i class="fa-solid fa-key"></i>
+          </div>
+        </div>
+        <div class="mt-3 flex items-baseline gap-2">
+          <span id="kpi-available-rooms" class="font-serif text-3xl font-bold text-sage-900">0</span>
+          <span class="text-xs text-stone-500">listas para ingreso</span>
+        </div>
+        <p id="kpi-maintenance-sub" class="text-xs text-stone-500 mt-3">0 en limpieza / mantenimiento</p>
+      </div>
+    </div>
+
+    <!-- DESGLOSE COMPARATIVO DE INGRESOS (DÍA / SEMANA / MES / AÑO EN COP) -->
+    <div class="bg-white rounded-2xl border border-stone-200/80 shadow-sm p-5 mb-8">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4 pb-3 border-b border-stone-100">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-xl bg-gold-100 text-gold-600 flex items-center justify-center text-sm">
+            <i class="fa-solid fa-coins"></i>
+          </div>
+          <div>
+            <h3 class="font-serif text-xl font-bold text-sage-900 leading-none">Reporte de Ingresos Estimados (COP)</h3>
+            <p class="text-xs text-stone-500 mt-1">Consolidado de reservas confirmadas, en curso y finalizadas (excluye canceladas)</p>
+          </div>
+        </div>
+        <span class="text-[11px] font-semibold uppercase tracking-wider text-gold-600 bg-gold-100/70 px-3 py-1 rounded-full self-start sm:self-auto">
+          Moneda Local: Pesos Colombianos
+        </span>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div onclick="setRevenuePeriod('day')" class="cursor-pointer p-4 rounded-xl bg-cream/80 hover:bg-ivory border border-stone-200/70 transition">
+          <div class="flex items-center justify-between text-xs font-bold uppercase tracking-wider text-stone-500">
+            <span>Hoy (Día)</span>
+            <i class="fa-regular fa-sun text-gold-600"></i>
+          </div>
+          <p id="rev-strip-day" class="font-serif text-2xl font-bold text-sage-900 mt-2">$ 0</p>
+          <p id="rev-strip-day-count" class="text-xs text-stone-500 mt-1">0 reservas</p>
+        </div>
+
+        <div onclick="setRevenuePeriod('week')" class="cursor-pointer p-4 rounded-xl bg-cream/80 hover:bg-ivory border border-stone-200/70 transition">
+          <div class="flex items-center justify-between text-xs font-bold uppercase tracking-wider text-stone-500">
+            <span>Esta Semana</span>
+            <i class="fa-solid fa-calendar-week text-gold-600"></i>
+          </div>
+          <p id="rev-strip-week" class="font-serif text-2xl font-bold text-sage-900 mt-2">$ 0</p>
+          <p id="rev-strip-week-count" class="text-xs text-stone-500 mt-1">0 reservas</p>
+        </div>
+
+        <div onclick="setRevenuePeriod('month')" class="cursor-pointer p-4 rounded-xl bg-cream/80 hover:bg-ivory border border-stone-200/70 transition">
+          <div class="flex items-center justify-between text-xs font-bold uppercase tracking-wider text-stone-500">
+            <span>Este Mes</span>
+            <i class="fa-regular fa-calendar text-gold-600"></i>
+          </div>
+          <p id="rev-strip-month" class="font-serif text-2xl font-bold text-sage-900 mt-2">$ 0</p>
+          <p id="rev-strip-month-count" class="text-xs text-stone-500 mt-1">0 reservas</p>
+        </div>
+
+        <div onclick="setRevenuePeriod('year')" class="cursor-pointer p-4 rounded-xl bg-cream/80 hover:bg-ivory border border-stone-200/70 transition">
+          <div class="flex items-center justify-between text-xs font-bold uppercase tracking-wider text-stone-500">
+            <span>Este Año</span>
+            <i class="fa-solid fa-chart-line text-gold-600"></i>
+          </div>
+          <p id="rev-strip-year" class="font-serif text-2xl font-bold text-sage-900 mt-2">$ 0</p>
+          <p id="rev-strip-year-count" class="text-xs text-stone-500 mt-1">0 reservas</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- PESTAÑAS DE GESTIÓN ADMIN -->
+    <div class="flex items-center gap-2 border-b border-stone-200 mb-6">
+      <button id="tab-admin-bookings" onclick="switchAdminTab('bookings')"
+        class="px-5 py-3 text-sm font-bold border-b-2 border-sage-900 text-sage-900 transition flex items-center gap-2">
+        <i class="fa-solid fa-book-bookmark text-gold-600"></i>
+        <span>Gestión de Reservas</span>
+      </button>
+      <button id="tab-admin-rooms" onclick="switchAdminTab('rooms')"
+        class="px-5 py-3 text-sm font-semibold border-b-2 border-transparent text-stone-500 hover:text-sage-900 transition flex items-center gap-2">
+        <i class="fa-solid fa-bed text-gold-600"></i>
+        <span>Inventario de Habitaciones</span>
+      </button>
+    </div>
+
+    <!-- SUB-SECCIÓN ADMIN A: GESTIÓN DE RESERVAS -->
+    <section id="admin-section-bookings" class="space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-4 rounded-2xl border border-stone-200/80">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="text-xs font-bold uppercase text-stone-400 mr-1">Filtrar:</span>
+          <button onclick="setAdminBookingFilter('all')" data-bfilter="all"
+            class="admin-bfilter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-sage-900 text-white">Todas</button>
+          <button onclick="setAdminBookingFilter('Pendiente')" data-bfilter="Pendiente"
+            class="admin-bfilter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-ivory text-stone-700 hover:bg-stone-200">Pendientes</button>
+          <button onclick="setAdminBookingFilter('Confirmada')" data-bfilter="Confirmada"
+            class="admin-bfilter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-ivory text-stone-700 hover:bg-stone-200">Confirmadas</button>
+          <button onclick="setAdminBookingFilter('Check-in')" data-bfilter="Check-in"
+            class="admin-bfilter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-ivory text-stone-700 hover:bg-stone-200">Check-in</button>
+          <button onclick="setAdminBookingFilter('Check-out')" data-bfilter="Check-out"
+            class="admin-bfilter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-ivory text-stone-700 hover:bg-stone-200">Check-out</button>
+          <button onclick="setAdminBookingFilter('Cancelada')" data-bfilter="Cancelada"
+            class="admin-bfilter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-ivory text-stone-700 hover:bg-stone-200">Canceladas</button>
+        </div>
+        <div class="relative w-full sm:w-64">
+          <i class="fa-solid fa-search absolute left-3 top-1/2 -translate-y-1/2 text-stone-400 text-xs"></i>
+          <input type="text" id="admin-booking-search" oninput="renderAdminBookings()" placeholder="Buscar huésped o código..."
+            class="w-full pl-8 pr-3 py-2 rounded-xl bg-cream border border-stone-200 text-xs focus:outline-none focus:ring-2 focus:ring-gold-500" />
+        </div>
+      </div>
+
+      <!-- Tabla Escritorio -->
+      <div class="hidden lg:block bg-white rounded-2xl border border-stone-200/80 shadow-sm overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-ivory/70 border-b border-stone-200 text-[11px] font-bold uppercase tracking-wider text-stone-500">
+                <th class="py-3.5 px-4">Código</th>
+                <th class="py-3.5 px-4">Huésped</th>
+                <th class="py-3.5 px-4">Habitación</th>
+                <th class="py-3.5 px-4">Estancia</th>
+                <th class="py-3.5 px-4">Total (COP)</th>
+                <th class="py-3.5 px-4">Estado</th>
+                <th class="py-3.5 px-4 text-right">Flujo / Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="admin-bookings-table-body" class="divide-y divide-stone-100 text-sm"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Tarjetas Móvil / Tablet -->
+      <div id="admin-bookings-cards" class="lg:hidden grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+    </section>
+
+    <!-- SUB-SECCIÓN ADMIN B: GESTIÓN DE HABITACIONES (INVENTARIO) -->
+    <section id="admin-section-rooms" class="hidden space-y-4">
+      <div id="admin-rooms-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+    </section>
+
+  </main>
+
+  <!-- FOOTER EDITORIAL -->
+  <footer class="bg-sage-900 text-stone-300 border-t border-sage-800 mt-auto">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs">
+      <div class="flex items-center gap-2">
+        <i class="fa-solid fa-crown text-gold-500"></i>
+        <span class="font-serif text-base font-semibold text-white">AURELIA BOUTIQUE HOTEL</span>
+        <span class="text-stone-500">|</span>
+        <span>Sistema Integral PMS & Motor de Reservas</span>
+      </div>
+      <p class="text-stone-400">Entorno Demostrativo Interactivo · Cambia de rol arriba para probar cliente y administrador.</p>
+    </div>
+  </footer>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 1: RESERVA INTERACTIVA (CLIENTE)                                -->
+  <!-- ===================================================================== -->
+  <div id="booking-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-charcoal/60 backdrop-blur-sm p-4 overflow-y-auto">
+    <div class="bg-white rounded-3xl max-w-2xl w-full shadow-2xl border border-stone-100 overflow-hidden my-8">
+      <div class="bg-sage-900 text-white px-6 py-5 flex items-center justify-between">
+        <div>
+          <span class="text-[11px] uppercase tracking-widest text-gold-500 font-bold">Reserva Directa</span>
+          <h3 id="modal-room-title" class="font-serif text-2xl font-semibold">Suite Presidencial</h3>
+        </div>
+        <button onclick="closeBookingModal()" class="w-9 h-9 rounded-full bg-sage-800 hover:bg-sage-700 text-stone-200 flex items-center justify-center transition">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <form id="booking-form" onsubmit="submitBooking(event)" class="p-6 space-y-5 max-h-[82vh] overflow-y-auto">
+        <input type="hidden" id="modal-room-id" />
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 bg-cream p-4 rounded-2xl border border-stone-200/70">
+          <div>
+            <label class="block text-[11px] font-bold uppercase text-stone-500 mb-1">Check-in</label>
+            <input type="date" id="modal-checkin" required onchange="recalculateBookingTotal()"
+              class="w-full px-3 py-2 rounded-xl bg-white border border-stone-200 text-sm font-medium focus:ring-2 focus:ring-gold-500 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold uppercase text-stone-500 mb-1">Check-out</label>
+            <input type="date" id="modal-checkout" required onchange="recalculateBookingTotal()"
+              class="w-full px-3 py-2 rounded-xl bg-white border border-stone-200 text-sm font-medium focus:ring-2 focus:ring-gold-500 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold uppercase text-stone-500 mb-1">Huéspedes</label>
+            <select id="modal-guests" class="w-full px-3 py-2 rounded-xl bg-white border border-stone-200 text-sm font-medium focus:ring-2 focus:ring-gold-500 focus:outline-none">
+              <option value="1">1 Persona</option>
+              <option value="2" selected>2 Personas</option>
+              <option value="3">3 Personas</option>
+              <option value="4">4 Personas</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <h4 class="text-xs font-bold uppercase tracking-wider text-stone-500 mb-3">Datos del Titular</h4>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label class="block text-xs font-medium text-stone-700 mb-1">Nombre completo *</label>
+              <input type="text" id="guest-name" required placeholder="Ej. Camila Mendoza"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm focus:ring-2 focus:ring-gold-500 focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-stone-700 mb-1">Correo electrónico *</label>
+              <input type="email" id="guest-email" required placeholder="camila@correo.com"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm focus:ring-2 focus:ring-gold-500 focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-stone-700 mb-1">Teléfono *</label>
+              <input type="tel" id="guest-phone" required placeholder="+57 300 123 4567"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm focus:ring-2 focus:ring-gold-500 focus:outline-none" />
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <h4 class="text-xs font-bold uppercase tracking-wider text-stone-500 mb-2.5">Experiencias & Servicios Extra (COP)</h4>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <label class="flex items-start gap-2.5 p-3 rounded-xl border border-stone-200 hover:border-gold-500 cursor-pointer transition bg-cream/50">
+              <input type="checkbox" value="Desayuno Gourmet" data-price="45000" data-per-night="true" onchange="recalculateBookingTotal()"
+                class="extra-service-cb mt-1 rounded text-sage-900 focus:ring-gold-500" />
+              <div class="text-xs">
+                <p class="font-bold text-sage-900">Desayuno Gourmet</p>
+                <p class="text-stone-500">+$ 45.000 / noche</p>
+              </div>
+            </label>
+            <label class="flex items-start gap-2.5 p-3 rounded-xl border border-stone-200 hover:border-gold-500 cursor-pointer transition bg-cream/50">
+              <input type="checkbox" value="Circuito Spa Termal" data-price="120000" data-per-night="false" onchange="recalculateBookingTotal()"
+                class="extra-service-cb mt-1 rounded text-sage-900 focus:ring-gold-500" />
+              <div class="text-xs">
+                <p class="font-bold text-sage-900">Circuito Spa & Masaje</p>
+                <p class="text-stone-500">+$ 120.000 / estancia</p>
+              </div>
+            </label>
+            <label class="flex items-start gap-2.5 p-3 rounded-xl border border-stone-200 hover:border-gold-500 cursor-pointer transition bg-cream/50">
+              <input type="checkbox" value="Traslado Aeropuerto VIP" data-price="95000" data-per-night="false" onchange="recalculateBookingTotal()"
+                class="extra-service-cb mt-1 rounded text-sage-900 focus:ring-gold-500" />
+              <div class="text-xs">
+                <p class="font-bold text-sage-900">Traslado Aeropuerto VIP</p>
+                <p class="text-stone-500">+$ 95.000 / trayecto</p>
+              </div>
+            </label>
+            <label class="flex items-start gap-2.5 p-3 rounded-xl border border-stone-200 hover:border-gold-500 cursor-pointer transition bg-cream/50">
+              <input type="checkbox" value="Late Check-out (16:00)" data-price="75000" data-per-night="false" onchange="recalculateBookingTotal()"
+                class="extra-service-cb mt-1 rounded text-sage-900 focus:ring-gold-500" />
+              <div class="text-xs">
+                <p class="font-bold text-sage-900">Late Check-out (4:00 PM)</p>
+                <p class="text-stone-500">+$ 75.000 / estancia</p>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <div class="bg-ivory p-4 rounded-2xl border border-stone-200 space-y-2 text-sm">
+          <div class="flex justify-between text-stone-600">
+            <span id="calc-nights-label">$ 0 x 1 noche</span>
+            <span id="calc-room-subtotal" class="font-semibold text-charcoal">$ 0</span>
+          </div>
+          <div class="flex justify-between text-stone-600">
+            <span>Servicios adicionales</span>
+            <span id="calc-extras-subtotal" class="font-semibold text-charcoal">$ 0</span>
+          </div>
+          <div class="border-t border-stone-300/80 pt-2 flex justify-between items-center">
+            <span class="font-bold text-sage-900">Total Estimado (COP · IVA incl.)</span>
+            <span id="calc-grand-total" class="font-serif text-2xl font-bold text-sage-900">$ 0</span>
+          </div>
+        </div>
+
+        <div id="booking-date-error" class="hidden text-xs font-semibold text-terracotta-500 bg-terracotta-100 px-3.5 py-2 rounded-xl">
+          La fecha de salida debe ser posterior a la fecha de entrada.
+        </div>
+
+        <div class="flex items-center justify-end gap-3 pt-2">
+          <button type="button" onclick="closeBookingModal()"
+            class="px-5 py-2.5 rounded-xl border border-stone-300 text-sm font-semibold text-stone-600 hover:bg-stone-100 transition">
+            Cancelar
+          </button>
+          <button type="submit" id="confirm-booking-btn"
+            class="px-6 py-2.5 rounded-xl bg-sage-900 hover:bg-sage-800 text-white text-sm font-semibold shadow-md transition flex items-center gap-2">
+            <i class="fa-solid fa-check text-gold-500"></i>
+            <span>Confirmar Reserva</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 2: CONFIRMACIÓN EXITOSA CON CÓDIGO DE RESERVA                   -->
+  <!-- ===================================================================== -->
+  <div id="success-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-charcoal/60 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-8 text-center shadow-2xl border border-stone-100">
+      <div class="w-16 h-16 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center mx-auto text-2xl mb-4">
+        <i class="fa-solid fa-check"></i>
+      </div>
+      <span class="text-xs font-bold uppercase tracking-widest text-gold-600">Solicitud Registrada</span>
+      <h3 class="font-serif text-3xl font-bold text-sage-900 mt-1">¡Reserva Confirmada!</h3>
+      <p class="text-sm text-stone-600 mt-2">
+        Hemos reservado tu habitación. Ya puedes verla en <strong class="text-sage-900">Mis Reservas</strong> o gestionarla desde el <strong class="text-sage-900">Panel Administrador</strong>.
+      </p>
+
+      <div class="my-5 bg-cream border border-dashed border-gold-500 rounded-2xl p-4">
+        <p class="text-[11px] uppercase tracking-wider text-stone-500 font-bold">Código Único de Reserva</p>
+        <div class="flex items-center justify-center gap-2 mt-1">
+          <span id="success-booking-code" class="font-mono text-2xl font-bold text-sage-900 tracking-wider">HTL-0000</span>
+          <button onclick="copyBookingCode()" title="Copiar código" class="p-1.5 rounded-lg hover:bg-ivory text-stone-500 hover:text-sage-900 transition">
+            <i class="fa-regular fa-copy"></i>
+          </button>
+        </div>
+        <p id="success-booking-summary" class="text-xs text-stone-600 mt-2"></p>
+      </div>
+
+      <div class="flex flex-col sm:flex-row gap-2.5">
+        <button onclick="closeSuccessModal(); scrollToMyBookings();"
+          class="flex-1 py-2.5 px-4 rounded-xl bg-sage-900 text-white text-sm font-semibold hover:bg-sage-800 transition">
+          Ver en Mis Reservas
+        </button>
+        <button onclick="closeSuccessModal(); switchRole('admin');"
+          class="flex-1 py-2.5 px-4 rounded-xl bg-ivory text-sage-900 border border-stone-300 text-sm font-semibold hover:bg-stone-200 transition">
+          Ir a Panel Admin
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 3: AGREGAR / EDITAR HABITACIÓN (ADMIN)                          -->
+  <!-- ===================================================================== -->
+  <div id="room-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-charcoal/60 backdrop-blur-sm p-4 overflow-y-auto">
+    <div class="bg-white rounded-3xl max-w-lg w-full shadow-2xl border border-stone-100 overflow-hidden my-8">
+      <div class="bg-sage-900 text-white px-6 py-4 flex items-center justify-between">
+        <h3 id="room-modal-heading" class="font-serif text-2xl font-semibold">Nueva Habitación</h3>
+        <button onclick="closeRoomModal()" class="w-8 h-8 rounded-full bg-sage-800 hover:bg-sage-700 text-stone-200 flex items-center justify-center">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <form id="room-form" onsubmit="saveRoomForm(event)" class="p-6 space-y-4">
+        <input type="hidden" id="edit-room-id" />
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-bold text-stone-600 mb-1">Nombre de Habitación *</label>
+            <input type="text" id="room-name" required placeholder="Ej. Suite Panorámica"
+              class="w-full px-3.5 py-2 rounded-xl border border-stone-300 text-sm focus:ring-2 focus:ring-gold-500 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-stone-600 mb-1">Número Hab. *</label>
+            <input type="text" id="room-number" required placeholder="Ej. 302"
+              class="w-full px-3.5 py-2 rounded-xl border border-stone-300 text-sm focus:ring-2 focus:ring-gold-500 focus:outline-none" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-stone-600 mb-1">Categoría *</label>
+            <select id="room-category" class="w-full px-3 py-2 rounded-xl border border-stone-300 text-sm focus:ring-2 focus:ring-gold-500 focus:outline-none">
+              <option value="Suite">Suite</option>
+              <option value="Deluxe">Deluxe</option>
+              <option value="Villa">Villa</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-stone-600 mb-1">Tarifa / Noche (COP) *</label>
+            <input type="number" id="room-price" required min="50000" step="10000" placeholder="380000"
+              class="w-full px-3.5 py-2 rounded-xl border border-stone-300 text-sm focus:ring-2 focus:ring-gold-500 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-stone-600 mb-1">Capacidad *</label>
+            <input type="number" id="room-capacity" required min="1" max="8" value="2"
+              class="w-full px-3.5 py-2 rounded-xl border border-stone-300 text-sm focus:ring-2 focus:ring-gold-500 focus:outline-none" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-stone-600 mb-1">Estado Operativo</label>
+          <select id="room-status" class="w-full px-3.5 py-2 rounded-xl border border-stone-300 text-sm focus:ring-2 focus:ring-gold-500 focus:outline-none">
+            <option value="Disponible">Disponible</option>
+            <option value="Ocupada">Ocupada</option>
+            <option value="Limpieza">Limpieza</option>
+            <option value="Mantenimiento">Mantenimiento</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-stone-600 mb-1">Descripción editorial *</label>
+          <textarea id="room-desc" rows="2" required placeholder="Detalles de arquitectura, vistas y cama..."
+            class="w-full px-3.5 py-2 rounded-xl border border-stone-300 text-sm focus:ring-2 focus:ring-gold-500 focus:outline-none"></textarea>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-stone-600 mb-1">Amenidades (separadas por coma)</label>
+          <input type="text" id="room-amenities" placeholder="WiFi Fibra, Desayuno, Vista al jardín, Jacuzzi"
+            class="w-full px-3.5 py-2 rounded-xl border border-stone-300 text-sm focus:ring-2 focus:ring-gold-500 focus:outline-none" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-stone-600 mb-1">URL de Fotografía (opcional)</label>
+          <input type="url" id="room-image" placeholder="https://images.unsplash.com/..."
+            class="w-full px-3.5 py-2 rounded-xl border border-stone-300 text-sm focus:ring-2 focus:ring-gold-500 focus:outline-none" />
+        </div>
+
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeRoomModal()"
+            class="px-4 py-2 rounded-xl border border-stone-300 text-sm font-semibold text-stone-600 hover:bg-stone-100">
+            Cancelar
+          </button>
+          <button type="submit"
+            class="px-5 py-2 rounded-xl bg-sage-900 text-white text-sm font-semibold hover:bg-sage-800 shadow">
+            Guardar Habitación
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 4: CONFIRMACIÓN DE ACCIÓN (REINICIAR DEMO / CANCELAR RESERVA)   -->
+  <!-- ===================================================================== -->
+  <div id="confirm-dialog-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-charcoal/60 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-stone-100">
+      <div class="w-12 h-12 rounded-2xl bg-terracotta-100 text-terracotta-500 flex items-center justify-center text-xl mb-4">
+        <i class="fa-solid fa-triangle-exclamation"></i>
+      </div>
+      <h3 id="confirm-dialog-title" class="font-serif text-2xl font-bold text-sage-900">¿Confirmar acción?</h3>
+      <p id="confirm-dialog-message" class="text-sm text-stone-600 mt-2">Esta acción actualizará los datos del sistema.</p>
+      <div class="flex justify-end gap-2.5 mt-6">
+        <button onclick="closeConfirmDialog()" class="px-4 py-2 rounded-xl border border-stone-300 text-xs font-semibold text-stone-600 hover:bg-stone-100">
+          Volver
+        </button>
+        <button id="confirm-dialog-btn" class="px-4 py-2 rounded-xl bg-terracotta-500 hover:bg-terracotta-600 text-white text-xs font-semibold shadow">
+          Confirmar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- LÓGICA JAVASCRIPT & ESTADO COMPARTIDO (localStorage)                  -->
+  <!-- ===================================================================== -->
+  <script>
+    const STORAGE_KEYS = {
+      ROOMS: 'aurelia_hotel_rooms_cop_v2',
+      BOOKINGS: 'aurelia_hotel_bookings_cop_v2',
+      ROLE: 'aurelia_hotel_active_role_v2'
+    };
+
+    const copFormatter = new Intl.NumberFormat('es-CO', {
+      style: 'currency',
+      currency: 'COP',
+      maximumFractionDigits: 0
+    });
+
+    function formatCOP(amount) {
+      return copFormatter.format(Number(amount) || 0);
+    }
+
+    function getRelativeDate(daysOffset) {
+      const d = new Date();
+      d.setDate(d.getDate() + daysOffset);
+      const year = d.getFullYear();
+      const month = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${year}-${month}-${day}`;
+    }
+
+    function parseLocalDate(dateStr) {
+      if (!dateStr) return new Date();
+      const [y, m, d] = dateStr.split('-').map(Number);
+      return new Date(y, m - 1, d);
+    }
+
+    const INITIAL_ROOMS = [
+      {
+        id: 'room-101',
+        number: '101',
+        name: 'Suite Presidencial Aurelia',
+        category: 'Suite',
+        price: 950000,
+        capacity: 4,
+        size: '115 m²',
+        status: 'Disponible',
+        description: 'Nuestra residencia insignia con terraza privada panorámica, salón comedor independiente, tina de piedra volcánica y servicio de mayordomo.',
+        amenities: ['WiFi Alta Velocidad', 'Desayuno Incluido', 'Jacuzzi Privado', 'Vista Panorámica', 'Bar de Autor'],
+        image: 'https://images.unsplash.com/photo-1631049307264-da0ec9d70304?auto=format&fit=crop&w=900&q=80'
+      },
+      {
+        id: 'room-102',
+        number: '102',
+        name: 'Villa Jardín Privado',
+        category: 'Villa',
+        price: 780000,
+        capacity: 4,
+        size: '92 m²',
+        status: 'Ocupada',
+        description: 'Rodeada de vegetación nativa, ofrece piscina de inmersión climatizada, ducha exterior tipo lluvia y arquitectura biofílica.',
+        amenities: ['Piscina Privada', 'Jardín Botánico', 'Desayuno Incluido', 'WiFi Fibra', 'Acceso Spa'],
+        image: 'https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?auto=format&fit=crop&w=900&q=80'
+      },
+      {
+        id: 'room-201',
+        number: '201',
+        name: 'Suite Junior Terraza',
+        category: 'Suite',
+        price: 560000,
+        capacity: 2,
+        size: '64 m²',
+        status: 'Disponible',
+        description: 'Amplitud luminosa con cama King Size vestida en lino egipcio, sala de lectura y balcón amueblado con vista al patio central.',
+        amenities: ['Balcón Privado', 'Cama King', 'Cafetera Espresso', 'WiFi Fibra', 'Smart TV 55"'],
+        image: 'https://images.unsplash.com/photo-1590490360182-c33d57733427?auto=format&fit=crop&w=900&q=80'
+      },
+      {
+        id: 'room-202',
+        number: '202',
+        name: 'Habitación Doble Deluxe',
+        category: 'Deluxe',
+        price: 380000,
+        capacity: 2,
+        size: '44 m²',
+        status: 'Disponible',
+        description: 'Diseño cálido con maderas de roble, baño revestido en mármol travertino e iluminación ambiental regulable para el descanso profundo.',
+        amenities: ['WiFi Fibra', 'Ducha Lluvia', 'Aire Acondicionado', 'Minibar Gourmet'],
+        image: 'https://images.unsplash.com/photo-1618773928121-c32242e63f39?auto=format&fit=crop&w=900&q=80'
+      },
+      {
+        id: 'room-203',
+        number: '203',
+        name: 'Estudio Estándar Ejecutivo',
+        category: 'Deluxe',
+        price: 240000,
+        capacity: 2,
+        size: '38 m²',
+        status: 'Limpieza',
+        description: 'Pensado para viajeros de negocios y estancias creativas, cuenta con escritorio ergonómico de nogal y acústica insonorizada.',
+        amenities: ['Espacio de Trabajo', 'WiFi Dedicado', 'Cafetera Nespresso', 'Room Service 24h'],
+        image: 'https://images.unsplash.com/photo-1566665797739-1674de7a421a?auto=format&fit=crop&w=900&q=80'
+      },
+      {
+        id: 'room-301',
+        number: '301',
+        name: 'Suite Mirador Bosque',
+        category: 'Suite',
+        price: 640000,
+        capacity: 3,
+        size: '72 m²',
+        status: 'Mantenimiento',
+        description: 'Ubicada en el nivel superior con ventanales de piso a techo orientados hacia la reserva natural y chimenea ecológica.',
+        amenities: ['Vista al Bosque', 'Chimenea', 'Tina Exenta', 'Desayuno Incluido', 'WiFi Fibra'],
+        image: 'https://images.unsplash.com/photo-1591088398332-8a7791972843?auto=format&fit=crop&w=900&q=80'
+      }
+    ];
+
+    const INITIAL_BOOKINGS = [
+      {
+        id: 'bk-1',
+        code: 'HTL-4821',
+        roomId: 'room-102',
+        roomName: 'Villa Jardín Privado',
+        roomNumber: '102',
+        guestName: 'Valeria Santamaría',
+        guestEmail: 'valeria.s@ejemplo.com',
+        guestPhone: '+57 315 890 1122',
+        checkIn: getRelativeDate(0),
+        checkOut: getRelativeDate(3),
+        nights: 3,
+        guests: 2,
+        extras: ['Desayuno Gourmet', 'Circuito Spa Termal'],
+        totalPrice: 2595000,
+        status: 'Check-in',
+        createdAt: getRelativeDate(0)
+      },
+      {
+        id: 'bk-2',
+        code: 'HTL-7390',
+        roomId: 'room-201',
+        roomName: 'Suite Junior Terraza',
+        roomNumber: '201',
+        guestName: 'Andrés Felipe Gómez',
+        guestEmail: 'andres.gomez@ejemplo.com',
+        guestPhone: '+57 301 445 9988',
+        checkIn: getRelativeDate(2),
+        checkOut: getRelativeDate(5),
+        nights: 3,
+        guests: 2,
+        extras: ['Traslado Aeropuerto VIP'],
+        totalPrice: 1775000,
+        status: 'Confirmada',
+        createdAt: getRelativeDate(-1)
+      },
+      {
+        id: 'bk-3',
+        code: 'HTL-9104',
+        roomId: 'room-101',
+        roomName: 'Suite Presidencial Aurelia',
+        roomNumber: '101',
+        guestName: 'Sofía & Mateo Restrepo',
+        guestEmail: 'sofia.restrepo@ejemplo.com',
+        guestPhone: '+57 320 771 3344',
+        checkIn: getRelativeDate(5),
+        checkOut: getRelativeDate(7),
+        nights: 2,
+        guests: 2,
+        extras: ['Desayuno Gourmet', 'Late Check-out (16:00)'],
+        totalPrice: 2065000,
+        status: 'Pendiente',
+        createdAt: getRelativeDate(0)
+      },
+      {
+        id: 'bk-4',
+        code: 'HTL-3189',
+        roomId: 'room-202',
+        roomName: 'Habitación Doble Deluxe',
+        roomNumber: '202',
+        guestName: 'Carlos Eduardo Mejía',
+        guestEmail: 'cmejia@empresa.co',
+        guestPhone: '+57 310 554 7890',
+        checkIn: getRelativeDate(-6),
+        checkOut: getRelativeDate(-4),
+        nights: 2,
+        guests: 1,
+        extras: ['Desayuno Gourmet'],
+        totalPrice: 850000,
+        status: 'Check-out',
+        createdAt: getRelativeDate(-8)
+      },
+      {
+        id: 'bk-5',
+        code: 'HTL-2045',
+        roomId: 'room-301',
+        roomName: 'Suite Mirador Bosque',
+        roomNumber: '301',
+        guestName: 'Mariana Villalobos',
+        guestEmail: 'mvillalobos@correo.co',
+        guestPhone: '+57 318 223 4411',
+        checkIn: getRelativeDate(-25),
+        checkOut: getRelativeDate(-22),
+        nights: 3,
+        guests: 2,
+        extras: ['Circuito Spa Termal', 'Traslado Aeropuerto VIP'],
+        totalPrice: 2135000,
+        status: 'Check-out',
+        createdAt: getRelativeDate(-28)
+      }
+    ];
+
+    let rooms = [];
+    let bookings = [];
+    let currentRole = 'client';
+    let catalogFilter = 'all';
+    let adminBookingFilter = 'all';
+    let currentRevenuePeriod = 'day';
+    let lastCreatedBookingCode = '';
+
+    function loadState() {
+      try {
+        const storedRooms = localStorage.getItem(STORAGE_KEYS.ROOMS);
+        const storedBookings = localStorage.getItem(STORAGE_KEYS.BOOKINGS);
+        const storedRole = localStorage.getItem(STORAGE_KEYS.ROLE);
+
+        rooms = storedRooms ? JSON.parse(storedRooms) : JSON.parse(JSON.stringify(INITIAL_ROOMS));
+        bookings = storedBookings ? JSON.parse(storedBookings) : JSON.parse(JSON.stringify(INITIAL_BOOKINGS));
+        currentRole = storedRole || 'client';
+
+        if (!storedRooms) saveRooms();
+        if (!storedBookings) saveBookings();
+      } catch (err) {
+        rooms = JSON.parse(JSON.stringify(INITIAL_ROOMS));
+        bookings = JSON.parse(JSON.stringify(INITIAL_BOOKINGS));
+      }
+    }
+
+    function saveRooms() {
+      localStorage.setItem(STORAGE_KEYS.ROOMS, JSON.stringify(rooms));
+    }
+
+    function saveBookings() {
+      localStorage.setItem(STORAGE_KEYS.BOOKINGS, JSON.stringify(bookings));
+    }
+
+    window.addEventListener('storage', (e) => {
+      if (e.key === STORAGE_KEYS.ROOMS || e.key === STORAGE_KEYS.BOOKINGS) {
+        loadState();
+        renderAll();
+      }
+    });
+
+    function switchRole(role) {
+      currentRole = role;
+      localStorage.setItem(STORAGE_KEYS.ROLE, role);
+
+      const clientView = document.getElementById('view-client');
+      const adminView = document.getElementById('view-admin');
+      const btnClient = document.getElementById('btn-role-client');
+      const btnAdmin = document.getElementById('btn-role-admin');
+      const navMyBookings = document.getElementById('nav-my-bookings-btn');
+
+      if (role === 'client') {
+        clientView.classList.remove('hidden');
+        adminView.classList.add('hidden');
+        navMyBookings.classList.remove('hidden');
+
+        btnClient.className = 'flex-1 md:flex-none flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold transition-all duration-200 bg-sage-900 text-white shadow-sm';
+        btnAdmin.className = 'flex-1 md:flex-none flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold transition-all duration-200 text-stone-600 hover:text-sage-900';
+      } else {
+        clientView.classList.add('hidden');
+        adminView.classList.remove('hidden');
+        navMyBookings.classList.add('hidden');
+
+        btnAdmin.className = 'flex-1 md:flex-none flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold transition-all duration-200 bg-sage-900 text-white shadow-sm';
+        btnClient.className = 'flex-1 md:flex-none flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold transition-all duration-200 text-stone-600 hover:text-sage-900';
+      }
+
+      renderAll();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function switchAdminTab(tab) {
+      const bookingsSec = document.getElementById('admin-section-bookings');
+      const roomsSec = document.getElementById('admin-section-rooms');
+      const tabBookings = document.getElementById('tab-admin-bookings');
+      const tabRooms = document.getElementById('tab-admin-rooms');
+
+      if (tab === 'bookings') {
+        bookingsSec.classList.remove('hidden');
+        roomsSec.classList.add('hidden');
+        tabBookings.className = 'px-5 py-3 text-sm font-bold border-b-2 border-sage-900 text-sage-900 transition flex items-center gap-2';
+        tabRooms.className = 'px-5 py-3 text-sm font-semibold border-b-2 border-transparent text-stone-500 hover:text-sage-900 transition flex items-center gap-2';
+      } else {
+        bookingsSec.classList.add('hidden');
+        roomsSec.classList.remove('hidden');
+        tabRooms.className = 'px-5 py-3 text-sm font-bold border-b-2 border-sage-900 text-sage-900 transition flex items-center gap-2';
+        tabBookings.className = 'px-5 py-3 text-sm font-semibold border-b-2 border-transparent text-stone-500 hover:text-sage-900 transition flex items-center gap-2';
+      }
+    }
+
+    function scrollToMyBookings() {
+      if (currentRole !== 'client') switchRole('client');
+      setTimeout(() => {
+        document.getElementById('my-bookings-section').scrollIntoView({ behavior: 'smooth' });
+      }, 80);
+    }
+
+    function renderAll() {
+      updateHeaderBadges();
+      renderCatalog();
+      renderClientBookings();
+      renderAdminKPIs();
+      renderAdminBookings();
+      renderAdminRooms();
+    }
+
+    function updateHeaderBadges() {
+      const pendingCount = bookings.filter(b => b.status === 'Pendiente').length;
+      const adminBadge = document.getElementById('admin-badge-pending');
+      if (pendingCount > 0) {
+        adminBadge.textContent = pendingCount;
+        adminBadge.classList.remove('hidden');
+      } else {
+        adminBadge.classList.add('hidden');
+      }
+
+      const activeClientCount = bookings.filter(b => b.status !== 'Cancelada').length;
+      document.getElementById('client-bookings-count').textContent = activeClientCount;
+    }
+
+    function handleHeroSearch(e) {
+      e.preventDefault();
+      const cat = document.getElementById('search-category').value;
+      setCatalogFilter(cat);
+      document.getElementById('catalog-section').scrollIntoView({ behavior: 'smooth' });
+      showToast('Disponibilidad actualizada según tus criterios', 'info');
+    }
+
+    function setCatalogFilter(filter) {
+      catalogFilter = filter;
+      document.querySelectorAll('.catalog-filter-btn').forEach(btn => {
+        if (btn.dataset.filter === filter) {
+          btn.className = 'catalog-filter-btn px-4 py-2 rounded-xl text-xs font-semibold bg-sage-900 text-white transition shadow-sm';
+        } else {
+          btn.className = 'catalog-filter-btn px-4 py-2 rounded-xl text-xs font-semibold bg-ivory text-stone-700 hover:bg-stone-200 transition';
+        }
+      });
+      renderCatalog();
+    }
+
+    function getStatusBadgeHTML(status) {
+      const map = {
+        'Disponible': 'bg-emerald-100 text-emerald-800 border-emerald-200',
+        'Ocupada': 'bg-terracotta-100 text-terracotta-500 border-terracotta-500/20',
+        'Limpieza': 'bg-amber-100 text-amber-800 border-amber-200',
+        'Mantenimiento': 'bg-stone-200 text-stone-700 border-stone-300'
+      };
+      const cls = map[status] || 'bg-stone-100 text-stone-700';
+      return `<span class="px-2.5 py-1 rounded-full text-[11px] font-bold border ${cls}">${status}</span>`;
+    }
+
+    function renderCatalog() {
+      const grid = document.getElementById('rooms-grid');
+      const guestsFilter = parseInt(document.getElementById('search-guests')?.value || '1', 10);
+
+      let filtered = rooms.filter(r => {
+        if (catalogFilter === 'available') return r.status === 'Disponible';
+        if (catalogFilter !== 'all') return r.category === catalogFilter;
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-full bg-white rounded-3xl p-12 text-center border border-stone-200">
+            <i class="fa-solid fa-bed text-3xl text-stone-300 mb-3"></i>
+            <h4 class="font-serif text-2xl font-semibold text-sage-900">No hay habitaciones con este filtro</h4>
+            <p class="text-sm text-stone-500 mt-1">Prueba seleccionando otra categoría o mostrando todas las habitaciones.</p>
+            <button onclick="setCatalogFilter('all')" class="mt-4 px-5 py-2 rounded-xl bg-sage-900 text-white text-xs font-semibold">Ver todas</button>
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(room => {
+        const isAvailable = room.status === 'Disponible';
+        const capacityWarning = room.capacity < guestsFilter;
+
+        return `
+          <article class="group bg-white rounded-3xl overflow-hidden border border-stone-200/80 shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col">
+            <div class="relative h-60 overflow-hidden bg-sage-800">
+              <img src="${room.image}" alt="${room.name}"
+                onerror="this.onerror=null; this.src='https://placehold.co/800x500/1B2E28/B8955A?text=${encodeURIComponent(room.name)}';"
+                class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ${!isAvailable ? 'opacity-80 grayscale-[25%]' : ''}" />
+              
+              <div class="absolute top-3.5 left-3.5 flex items-center gap-2">
+                <span class="px-3 py-1 rounded-full bg-sage-900/85 backdrop-blur-md text-gold-500 text-[11px] font-bold uppercase tracking-wider">
+                  ${room.category} · #${room.number}
+                </span>
+              </div>
+              <div class="absolute top-3.5 right-3.5">
+                ${getStatusBadgeHTML(room.status)}
+              </div>
+              <div class="absolute bottom-3 left-3.5 bg-white/95 backdrop-blur-sm px-3 py-1 rounded-xl text-xs font-semibold text-sage-900 shadow-sm">
+                <i class="fa-solid fa-user-group text-gold-600 mr-1"></i> Hasta ${room.capacity} huéspedes · ${room.size || '45 m²'}
+              </div>
+            </div>
+
+            <div class="p-6 flex-1 flex flex-col">
+              <div class="flex items-start justify-between gap-2">
+                <h4 class="font-serif text-2xl font-bold text-sage-900 leading-snug">${room.name}</h4>
+              </div>
+
+              <p class="text-sm text-stone-600 mt-2 line-clamp-2 leading-relaxed">${room.description}</p>
+
+              <div class="flex flex-wrap gap-1.5 mt-4">
+                ${room.amenities.slice(0, 4).map(am => `
+                  <span class="px-2.5 py-1 rounded-lg bg-cream border border-stone-200/80 text-[11px] font-medium text-stone-700">
+                    ${am}
+                  </span>
+                `).join('')}
+              </div>
+
+              ${capacityWarning ? `<p class="text-[11px] text-terracotta-500 font-semibold mt-3"><i class="fa-solid fa-circle-info mr-1"></i>Capacidad máxima menor a ${guestsFilter} huéspedes seleccionados.</p>` : ''}
+
+              <div class="mt-auto pt-5 border-t border-stone-100 flex items-center justify-between gap-3">
+                <div>
+                  <span class="text-xs text-stone-400 block">Tarifa por noche</span>
+                  <span class="font-serif text-2xl font-bold text-sage-900">${formatCOP(room.price)}</span>
+                  <span class="text-[11px] font-semibold text-stone-500">COP</span>
+                </div>
+
+                ${isAvailable ? `
+                  <button onclick="openBookingModal('${room.id}')"
+                    class="px-5 py-2.5 rounded-xl bg-sage-900 hover:bg-sage-800 text-white text-sm font-semibold shadow-sm transition flex items-center gap-2">
+                    <span>Reservar</span>
+                    <i class="fa-solid fa-arrow-right text-gold-500 text-xs"></i>
+                  </button>
+                ` : `
+                  <button disabled
+                    class="px-4 py-2.5 rounded-xl bg-stone-100 text-stone-400 text-xs font-semibold cursor-not-allowed border border-stone-200">
+                    No Disponible (${room.status})
+                  </button>
+                `}
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function openBookingModal(roomId) {
+      const room = rooms.find(r => r.id === roomId);
+      if (!room) return;
+
+      document.getElementById('modal-room-id').value = room.id;
+      document.getElementById('modal-room-title').textContent = `${room.name} (#${room.number})`;
+
+      const searchIn = document.getElementById('search-checkin').value || getRelativeDate(1);
+      const searchOut = document.getElementById('search-checkout').value || getRelativeDate(3);
+      const searchGuests = document.getElementById('search-guests').value || '2';
+
+      document.getElementById('modal-checkin').value = searchIn;
+      document.getElementById('modal-checkout').value = searchOut;
+      document.getElementById('modal-guests').value = Math.min(parseInt(searchGuests, 10), room.capacity).toString();
+
+      document.querySelectorAll('.extra-service-cb').forEach(cb => cb.checked = false);
+      recalculateBookingTotal();
+
+      const modal = document.getElementById('booking-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeBookingModal() {
+      const modal = document.getElementById('booking-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function recalculateBookingTotal() {
+      const roomId = document.getElementById('modal-room-id').value;
+      const room = rooms.find(r => r.id === roomId);
+      if (!room) return 0;
+
+      const inVal = document.getElementById('modal-checkin').value;
+      const outVal = document.getElementById('modal-checkout').value;
+      const errEl = document.getElementById('booking-date-error');
+      const submitBtn = document.getElementById('confirm-booking-btn');
+
+      const d1 = new Date(inVal);
+      const d2 = new Date(outVal);
+      const diffTime = d2 - d1;
+      const nights = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+
+      if (isNaN(nights) || nights <= 0) {
+        errEl.classList.remove('hidden');
+        submitBtn.disabled = true;
+        submitBtn.classList.add('opacity-50', 'cursor-not-allowed');
+        document.getElementById('calc-nights-label').textContent = `${formatCOP(room.price)} x 0 noches`;
+        document.getElementById('calc-room-subtotal').textContent = formatCOP(0);
+        document.getElementById('calc-extras-subtotal').textContent = formatCOP(0);
+        document.getElementById('calc-grand-total').textContent = formatCOP(0);
+        return 0;
+      }
+
+      errEl.classList.add('hidden');
+      submitBtn.disabled = false;
+      submitBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+
+      const roomSubtotal = room.price * nights;
+      let extrasSubtotal = 0;
+
+      document.querySelectorAll('.extra-service-cb:checked').forEach(cb => {
+        const price = parseFloat(cb.dataset.price);
+        const perNight = cb.dataset.perNight === 'true';
+        extrasSubtotal += perNight ? price * nights : price;
+      });
+
+      const grandTotal = roomSubtotal + extrasSubtotal;
+
+      document.getElementById('calc-nights-label').textContent = `${formatCOP(room.price)} × ${nights} ${nights === 1 ? 'noche' : 'noches'}`;
+      document.getElementById('calc-room-subtotal').textContent = formatCOP(roomSubtotal);
+      document.getElementById('calc-extras-subtotal').textContent = formatCOP(extrasSubtotal);
+      document.getElementById('calc-grand-total').textContent = `${formatCOP(grandTotal)} COP`;
+
+      return { nights, grandTotal };
+    }
+
+    function submitBooking(e) {
+      e.preventDefault();
+      const roomId = document.getElementById('modal-room-id').value;
+      const room = rooms.find(r => r.id === roomId);
+      if (!room) return;
+
+      const calc = recalculateBookingTotal();
+      if (!calc || calc.nights <= 0) return;
+
+      const extras = [];
+      document.querySelectorAll('.extra-service-cb:checked').forEach(cb => extras.push(cb.value));
+
+      const randomCode = 'HTL-' + Math.floor(1000 + Math.random() * 9000);
+      const newBooking = {
+        id: 'bk-' + Date.now(),
+        code: randomCode,
+        roomId: room.id,
+        roomName: room.name,
+        roomNumber: room.number,
+        guestName: document.getElementById('guest-name').value.trim(),
+        guestEmail: document.getElementById('guest-email').value.trim(),
+        guestPhone: document.getElementById('guest-phone').value.trim(),
+        checkIn: document.getElementById('modal-checkin').value,
+        checkOut: document.getElementById('modal-checkout').value,
+        nights: calc.nights,
+        guests: parseInt(document.getElementById('modal-guests').value, 10),
+        extras: extras,
+        totalPrice: calc.grandTotal,
+        status: 'Confirmada',
+        createdAt: getRelativeDate(0)
+      };
+
+      bookings.unshift(newBooking);
+
+      if (newBooking.checkIn === getRelativeDate(0)) {
+        room.status = 'Ocupada';
+        saveRooms();
+      }
+
+      saveBookings();
+      closeBookingModal();
+      renderAll();
+
+      lastCreatedBookingCode = randomCode;
+      document.getElementById('success-booking-code').textContent = randomCode;
+      document.getElementById('success-booking-summary').textContent =
+        `${room.name} · ${newBooking.nights} noche(s) · Total ${formatCOP(newBooking.totalPrice)} COP`;
+      
+      const sModal = document.getElementById('success-modal');
+      sModal.classList.remove('hidden');
+      sModal.classList.add('flex');
+    }
+
+    function closeSuccessModal() {
+      const sModal = document.getElementById('success-modal');
+      sModal.classList.add('hidden');
+      sModal.classList.remove('flex');
+    }
+
+    function copyBookingCode() {
+      const tempInput = document.createElement('input');
+      tempInput.value = lastCreatedBookingCode;
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      document.execCommand('copy');
+      document.body.removeChild(tempInput);
+      showToast(`Código ${lastCreatedBookingCode} copiado al portapapeles`, 'success');
+    }
+
+    function getBookingStatusBadge(status) {
+      const styles = {
+        'Pendiente': 'bg-amber-100 text-amber-800 border-amber-200',
+        'Confirmada': 'bg-emerald-100 text-emerald-800 border-emerald-200',
+        'Check-in': 'bg-sage-900 text-gold-500 border-sage-800',
+        'Check-out': 'bg-stone-200 text-stone-700 border-stone-300',
+        'Cancelada': 'bg-terracotta-100 text-terracotta-500 border-terracotta-500/20'
+      };
+      return `<span class="px-2.5 py-1 rounded-full text-[11px] font-bold border ${styles[status] || 'bg-stone-100'}">${status}</span>`;
+    }
+
+    function renderClientBookings() {
+      const container = document.getElementById('client-bookings-list');
+      const query = (document.getElementById('client-lookup-input')?.value || '').trim().toLowerCase();
+
+      const filtered = bookings.filter(b => {
+        if (!query) return true;
+        return b.guestEmail.toLowerCase().includes(query) ||
+               b.code.toLowerCase().includes(query) ||
+               b.guestName.toLowerCase().includes(query);
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="col-span-full bg-white rounded-2xl p-8 text-center border border-stone-200">
+            <p class="font-serif text-xl font-semibold text-sage-900">No se encontraron reservas</p>
+            <p class="text-xs text-stone-500 mt-1">Verifica el correo electrónico o código ingresado, o realiza una nueva reserva arriba.</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = filtered.map(b => {
+        const canCancel = b.status === 'Pendiente' || b.status === 'Confirmada';
+        return `
+          <div class="bg-white rounded-2xl p-5 border border-stone-200/90 shadow-sm flex flex-col justify-between gap-4">
+            <div>
+              <div class="flex items-center justify-between gap-2 border-b border-stone-100 pb-3">
+                <div class="flex items-center gap-2">
+                  <span class="font-mono text-xs font-bold px-2.5 py-1 rounded-lg bg-cream border border-stone-200 text-sage-900">${b.code}</span>
+                  <span class="text-xs text-stone-400">Hab. #${b.roomNumber}</span>
+                </div>
+                ${getBookingStatusBadge(b.status)}
+              </div>
+
+              <h4 class="font-serif text-xl font-bold text-sage-900 mt-3">${b.roomName}</h4>
+              <p class="text-xs text-stone-600 mt-0.5"><i class="fa-regular fa-user mr-1 text-gold-600"></i> ${b.guestName} · <span class="text-stone-400">${b.guestEmail}</span></p>
+
+              <div class="grid grid-cols-3 gap-2 bg-cream p-3 rounded-xl mt-3 text-xs">
+                <div>
+                  <span class="text-stone-400 block text-[10px] uppercase font-bold">Entrada</span>
+                  <span class="font-semibold text-charcoal">${b.checkIn}</span>
+                </div>
+                <div>
+                  <span class="text-stone-400 block text-[10px] uppercase font-bold">Salida</span>
+                  <span class="font-semibold text-charcoal">${b.checkOut}</span>
+                </div>
+                <div>
+                  <span class="text-stone-400 block text-[10px] uppercase font-bold">Total (${b.nights}n)</span>
+                  <span class="font-bold text-sage-900">${formatCOP(b.totalPrice)}</span>
+                </div>
+              </div>
+
+              ${b.extras && b.extras.length > 0 ? `
+                <div class="mt-2.5 flex flex-wrap gap-1">
+                  ${b.extras.map(ex => `<span class="text-[11px] px-2 py-0.5 rounded-md bg-gold-100 text-gold-600 font-medium">+ ${ex}</span>`).join('')}
+                </div>
+              ` : ''}
+            </div>
+
+            <div class="flex items-center justify-between pt-2 border-t border-stone-100">
+              <span class="text-[11px] text-stone-400">${b.guests} huésped(es)</span>
+              ${canCancel ? `
+                <button onclick="confirmCancelClientBooking('${b.id}')"
+                  class="px-3.5 py-1.5 rounded-xl border border-terracotta-500/40 text-terracotta-500 hover:bg-terracotta-100 text-xs font-semibold transition">
+                  Cancelar Reserva
+                </button>
+              ` : `
+                <span class="text-[11px] italic text-stone-400">
+                  ${b.status === 'Check-in' ? 'Estancia en curso' : b.status === 'Cancelada' ? 'Reserva anulada' : 'Estancia finalizada'}
+                </span>
+              `}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function confirmCancelClientBooking(bookingId) {
+      openConfirmDialog(
+        'Cancelar Reserva',
+        '¿Estás seguro de que deseas cancelar esta reserva? La habitación volverá a estar disponible inmediatamente.',
+        () => {
+          updateBookingStatus(bookingId, 'Cancelada');
+          showToast('Tu reserva ha sido cancelada.', 'info');
+        }
+      );
+    }
+
+    function setRevenuePeriod(period) {
+      currentRevenuePeriod = period;
+      document.querySelectorAll('.rev-period-btn').forEach(btn => {
+        if (btn.dataset.revperiod === period) {
+          btn.className = 'rev-period-btn px-2 py-0.5 rounded-md text-[10px] font-bold bg-sage-900 text-white transition';
+        } else {
+          btn.className = 'rev-period-btn px-2 py-0.5 rounded-md text-[10px] font-bold text-stone-600 hover:text-sage-900 transition';
+        }
+      });
+      renderAdminKPIs();
+    }
+
+    function calculateRevenueMetrics() {
+      const now = new Date();
+      const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      const todayEnd = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 23, 59, 59);
+
+      const dayOfWeek = now.getDay();
+      const diffToMonday = dayOfWeek === 0 ? -6 : 1 - dayOfWeek;
+      const weekStart = new Date(now.getFullYear(), now.getMonth(), now.getDate() + diffToMonday);
+      const weekEnd = new Date(weekStart.getFullYear(), weekStart.getMonth(), weekStart.getDate() + 6, 23, 59, 59);
+
+      const currentMonth = now.getMonth();
+      const currentYear = now.getFullYear();
+
+      const validBookings = bookings.filter(b => b.status !== 'Cancelada');
+
+      const metrics = {
+        day: { total: 0, count: 0, label: 'Hoy' },
+        week: { total: 0, count: 0, label: 'Esta Semana' },
+        month: { total: 0, count: 0, label: 'Este Mes' },
+        year: { total: 0, count: 0, label: 'Este Año' }
+      };
+
+      validBookings.forEach(b => {
+        const amount = Number(b.totalPrice) || 0;
+        const checkInDate = parseLocalDate(b.checkIn);
+        const checkOutDate = parseLocalDate(b.checkOut);
+        const createdDate = parseLocalDate(b.createdAt || b.checkIn);
+
+        const isToday = (checkInDate <= todayEnd && checkOutDate >= todayStart) ||
+                        (createdDate >= todayStart && createdDate <= todayEnd);
+        if (isToday) {
+          metrics.day.total += amount;
+          metrics.day.count += 1;
+        }
+
+        const isThisWeek = (checkInDate <= weekEnd && checkOutDate >= weekStart) ||
+                           (createdDate >= weekStart && createdDate <= weekEnd);
+        if (isThisWeek) {
+          metrics.week.total += amount;
+          metrics.week.count += 1;
+        }
+
+        const isThisMonth = (checkInDate.getMonth() === currentMonth && checkInDate.getFullYear() === currentYear) ||
+                            (checkOutDate.getMonth() === currentMonth && checkOutDate.getFullYear() === currentYear);
+        if (isThisMonth) {
+          metrics.month.total += amount;
+          metrics.month.count += 1;
+        }
+
+        const isThisYear = checkInDate.getFullYear() === currentYear ||
+                           checkOutDate.getFullYear() === currentYear;
+        if (isThisYear) {
+          metrics.year.total += amount;
+          metrics.year.count += 1;
+        }
+      });
+
+      return metrics;
+    }
+
+    function renderAdminKPIs() {
+      const totalRooms = rooms.length;
+      const occupiedRooms = rooms.filter(r => r.status === 'Ocupada').length;
+      const availableRooms = rooms.filter(r => r.status === 'Disponible').length;
+      const maintenanceRooms = rooms.filter(r => r.status === 'Limpieza' || r.status === 'Mantenimiento').length;
+
+      const occupancyPct = totalRooms > 0 ? Math.round((occupiedRooms / totalRooms) * 100) : 0;
+
+      const revMetrics = calculateRevenueMetrics();
+      const selectedRev = revMetrics[currentRevenuePeriod] || revMetrics.day;
+
+      const activeBookingsCount = bookings.filter(b => ['Pendiente', 'Confirmada', 'Check-in'].includes(b.status)).length;
+      const pendingCount = bookings.filter(b => b.status === 'Pendiente').length;
+
+      document.getElementById('kpi-occupancy').textContent = `${occupancyPct}%`;
+      document.getElementById('kpi-occupancy-sub').textContent = `${occupiedRooms} de ${totalRooms} hab.`;
+      document.getElementById('kpi-occupancy-bar').style.width = `${occupancyPct}%`;
+
+      document.getElementById('kpi-revenue').textContent = formatCOP(selectedRev.total);
+      document.getElementById('kpi-revenue-badge').textContent = selectedRev.label;
+      document.getElementById('kpi-revenue-sub').textContent =
+        `${selectedRev.count} ${selectedRev.count === 1 ? 'reserva válida' : 'reservas válidas'} · ${selectedRev.label}`;
+
+      document.getElementById('rev-strip-day').textContent = formatCOP(revMetrics.day.total);
+      document.getElementById('rev-strip-day-count').textContent = `${revMetrics.day.count} ${revMetrics.day.count === 1 ? 'reserva' : 'reservas'}`;
+
+      document.getElementById('rev-strip-week').textContent = formatCOP(revMetrics.week.total);
+      document.getElementById('rev-strip-week-count').textContent = `${revMetrics.week.count} ${revMetrics.week.count === 1 ? 'reserva' : 'reservas'}`;
+
+      document.getElementById('rev-strip-month').textContent = formatCOP(revMetrics.month.total);
+      document.getElementById('rev-strip-month-count').textContent = `${revMetrics.month.count} ${revMetrics.month.count === 1 ? 'reserva' : 'reservas'}`;
+
+      document.getElementById('rev-strip-year').textContent = formatCOP(revMetrics.year.total);
+      document.getElementById('rev-strip-year-count').textContent = `${revMetrics.year.count} ${revMetrics.year.count === 1 ? 'reserva' : 'reservas'}`;
+
+      document.getElementById('kpi-active-bookings').textContent = activeBookingsCount;
+      document.getElementById('kpi-pending-count').textContent = `${pendingCount} pendiente(s)`;
+
+      document.getElementById('kpi-available-rooms').textContent = availableRooms;
+      document.getElementById('kpi-maintenance-sub').textContent = `${maintenanceRooms} en limpieza / mantenimiento`;
+    }
+
+    function setAdminBookingFilter(filter) {
+      adminBookingFilter = filter;
+      document.querySelectorAll('.admin-bfilter-btn').forEach(btn => {
+        if (btn.dataset.bfilter === filter) {
+          btn.className = 'admin-bfilter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-sage-900 text-white';
+        } else {
+          btn.className = 'admin-bfilter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-ivory text-stone-700 hover:bg-stone-200';
+        }
+      });
+      renderAdminBookings();
+    }
+
+    function updateBookingStatus(bookingId, newStatus) {
+      const booking = bookings.find(b => b.id === bookingId);
+      if (!booking) return;
+
+      booking.status = newStatus;
+
+      const room = rooms.find(r => r.id === booking.roomId);
+      if (room) {
+        if (newStatus === 'Check-in') {
+          room.status = 'Ocupada';
+        } else if (newStatus === 'Check-out') {
+          room.status = 'Limpieza';
+        } else if (newStatus === 'Cancelada' && room.status === 'Ocupada') {
+          room.status = 'Disponible';
+        }
+        saveRooms();
+      }
+
+      saveBookings();
+      renderAll();
+      showToast(`Reserva ${booking.code} actualizada a "${newStatus}"`, 'success');
+    }
+
+    function renderAdminBookings() {
+      const tbody = document.getElementById('admin-bookings-table-body');
+      const cardsContainer = document.getElementById('admin-bookings-cards');
+      const query = (document.getElementById('admin-booking-search')?.value || '').trim().toLowerCase();
+
+      const filtered = bookings.filter(b => {
+        const matchesStatus = adminBookingFilter === 'all' || b.status === adminBookingFilter;
+        const matchesQuery = !query ||
+          b.guestName.toLowerCase().includes(query) ||
+          b.code.toLowerCase().includes(query) ||
+          b.roomName.toLowerCase().includes(query);
+        return matchesStatus && matchesQuery;
+      });
+
+      if (filtered.length === 0) {
+        const emptyHTML = `<div class="p-8 text-center text-stone-500 text-sm">No hay reservas que coincidan con los filtros actuales.</div>`;
+        tbody.innerHTML = `<tr><td colspan="7">${emptyHTML}</td></tr>`;
+        cardsContainer.innerHTML = `<div class="col-span-full bg-white rounded-2xl border border-stone-200">${emptyHTML}</div>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(b => `
+        <tr class="hover:bg-cream/60 transition">
+          <td class="py-3.5 px-4 font-mono text-xs font-bold text-sage-900">${b.code}</td>
+          <td class="py-3.5 px-4">
+            <p class="font-semibold text-charcoal">${b.guestName}</p>
+            <p class="text-xs text-stone-400">${b.guestEmail} · ${b.guestPhone}</p>
+          </td>
+          <td class="py-3.5 px-4">
+            <p class="font-medium text-sage-900">${b.roomName}</p>
+            <p class="text-xs text-stone-400">Hab. #${b.roomNumber} · ${b.guests} huésp.</p>
+          </td>
+          <td class="py-3.5 px-4 text-xs">
+            <p class="font-semibold text-charcoal">${b.checkIn} → ${b.checkOut}</p>
+            <p class="text-stone-400">${b.nights} noche(s)</p>
+          </td>
+          <td class="py-3.5 px-4 font-bold text-sage-900 whitespace-nowrap">${formatCOP(b.totalPrice)}</td>
+          <td class="py-3.5 px-4">${getBookingStatusBadge(b.status)}</td>
+          <td class="py-3.5 px-4 text-right">
+            <select onchange="updateBookingStatus('${b.id}', this.value)"
+              class="px-2.5 py-1.5 rounded-xl bg-cream border border-stone-300 text-xs font-semibold text-sage-900 focus:outline-none focus:ring-2 focus:ring-gold-500">
+              <option value="Pendiente" ${b.status === 'Pendiente' ? 'selected' : ''}>Pendiente</option>
+              <option value="Confirmada" ${b.status === 'Confirmada' ? 'selected' : ''}>Confirmada</option>
+              <option value="Check-in" ${b.status === 'Check-in' ? 'selected' : ''}>Check-in (Ocupar)</option>
+              <option value="Check-out" ${b.status === 'Check-out' ? 'selected' : ''}>Check-out (Limpieza)</option>
+              <option value="Cancelada" ${b.status === 'Cancelada' ? 'selected' : ''}>Cancelada</option>
+            </select>
+          </td>
+        </tr>
+      `).join('');
+
+      cardsContainer.innerHTML = filtered.map(b => `
+        <div class="bg-white p-4 rounded-2xl border border-stone-200 shadow-sm space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="font-mono text-xs font-bold px-2.5 py-1 rounded-lg bg-cream border border-stone-200">${b.code}</span>
+            ${getBookingStatusBadge(b.status)}
+          </div>
+          <div>
+            <h4 class="font-serif text-lg font-bold text-sage-900">${b.roomName} (#${b.roomNumber})</h4>
+            <p class="text-xs text-stone-600 font-medium">${b.guestName} · ${b.guestPhone}</p>
+          </div>
+          <div class="flex justify-between text-xs bg-cream p-2.5 rounded-xl">
+            <span>${b.checkIn} → ${b.checkOut} (${b.nights}n)</span>
+            <span class="font-bold text-sage-900">${formatCOP(b.totalPrice)}</span>
+          </div>
+          <div class="flex items-center justify-between pt-1">
+            <span class="text-xs text-stone-400">Cambiar estado:</span>
+            <select onchange="updateBookingStatus('${b.id}', this.value)"
+              class="px-3 py-1.5 rounded-xl bg-ivory border border-stone-300 text-xs font-semibold text-sage-900">
+              <option value="Pendiente" ${b.status === 'Pendiente' ? 'selected' : ''}>Pendiente</option>
+              <option value="Confirmada" ${b.status === 'Confirmada' ? 'selected' : ''}>Confirmada</option>
+              <option value="Check-in" ${b.status === 'Check-in' ? 'selected' : ''}>Check-in</option>
+              <option value="Check-out" ${b.status === 'Check-out' ? 'selected' : ''}>Check-out</option>
+              <option value="Cancelada" ${b.status === 'Cancelada' ? 'selected' : ''}>Cancelada</option>
+            </select>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderAdminRooms() {
+      const grid = document.getElementById('admin-rooms-grid');
+
+      grid.innerHTML = rooms.map(room => `
+        <div class="bg-white rounded-2xl border border-stone-200/90 shadow-sm overflow-hidden flex flex-col">
+          <div class="relative h-40 bg-sage-800">
+            <img src="${room.image}" alt="${room.name}"
+              onerror="this.onerror=null; this.src='https://placehold.co/600x350/1B2E28/B8955A?text=${encodeURIComponent(room.name)}';"
+              class="w-full h-full object-cover" />
+            <div class="absolute top-3 left-3 px-2.5 py-1 rounded-lg bg-sage-900/90 text-white text-xs font-bold">
+              Hab. #${room.number} · ${room.category}
+            </div>
+            <div class="absolute top-3 right-3">
+              ${getStatusBadgeHTML(room.status)}
+            </div>
+          </div>
+
+          <div class="p-5 flex-1 flex flex-col justify-between space-y-4">
+            <div>
+              <div class="flex items-start justify-between gap-2">
+                <h4 class="font-serif text-xl font-bold text-sage-900">${room.name}</h4>
+                <button onclick="openEditRoomModal('${room.id}')" title="Editar habitación"
+                  class="p-2 rounded-xl bg-ivory hover:bg-stone-200 text-sage-900 text-xs transition">
+                  <i class="fa-solid fa-pen-to-square"></i>
+                </button>
+              </div>
+              <p class="text-xs text-stone-500 mt-1">Capacidad: ${room.capacity} huéspedes</p>
+            </div>
+
+            <div class="space-y-3 pt-3 border-t border-stone-100">
+              <div class="flex items-center justify-between gap-2">
+                <label class="text-xs font-semibold text-stone-500">Tarifa / Noche (COP)</label>
+                <div class="flex items-center gap-1.5">
+                  <input type="number" value="${room.price}" min="50000" step="10000"
+                    onchange="quickUpdateRoomPrice('${room.id}', this.value)"
+                    class="w-28 px-2.5 py-1 rounded-lg bg-cream border border-stone-300 text-xs font-bold text-right text-sage-900 focus:ring-2 focus:ring-gold-500 focus:outline-none" />
+                </div>
+              </div>
+
+              <div class="flex items-center justify-between gap-2">
+                <label class="text-xs font-semibold text-stone-500">Estado Actual</label>
+                <select onchange="quickUpdateRoomStatus('${room.id}', this.value)"
+                  class="px-2.5 py-1.5 rounded-lg bg-cream border border-stone-300 text-xs font-semibold text-sage-900 focus:ring-2 focus:ring-gold-500 focus:outline-none">
+                  <option value="Disponible" ${room.status === 'Disponible' ? 'selected' : ''}>Disponible</option>
+                  <option value="Ocupada" ${room.status === 'Ocupada' ? 'selected' : ''}>Ocupada</option>
+                  <option value="Limpieza" ${room.status === 'Limpieza' ? 'selected' : ''}>Limpieza</option>
+                  <option value="Mantenimiento" ${room.status === 'Mantenimiento' ? 'selected' : ''}>Mantenimiento</option>
+                </select>
+              </div>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function quickUpdateRoomStatus(roomId, newStatus) {
+      const room = rooms.find(r => r.id === roomId);
+      if (!room) return;
+      room.status = newStatus;
+      saveRooms();
+      renderAll();
+      showToast(`Habitación #${room.number} marcada como "${newStatus}"`, 'info');
+    }
+
+    function quickUpdateRoomPrice(roomId, newPrice) {
+      const parsed = parseFloat(newPrice);
+      if (isNaN(parsed) || parsed < 10000) return;
+      const room = rooms.find(r => r.id === roomId);
+      if (!room) return;
+      room.price = parsed;
+      saveRooms();
+      renderAll();
+      showToast(`Tarifa de ${room.name} actualizada a ${formatCOP(parsed)}/noche`, 'success');
+    }
+
+    function openAddRoomModal() {
+      document.getElementById('room-modal-heading').textContent = 'Nueva Habitación';
+      document.getElementById('edit-room-id').value = '';
+      document.getElementById('room-form').reset();
+      document.getElementById('room-status').value = 'Disponible';
+
+      const modal = document.getElementById('room-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function openEditRoomModal(roomId) {
+      const room = rooms.find(r => r.id === roomId);
+      if (!room) return;
+
+      document.getElementById('room-modal-heading').textContent = `Editar Habitación #${room.number}`;
+      document.getElementById('edit-room-id').value = room.id;
+      document.getElementById('room-name').value = room.name;
+      document.getElementById('room-number').value = room.number;
+      document.getElementById('room-category').value = room.category;
+      document.getElementById('room-price').value = room.price;
+      document.getElementById('room-capacity').value = room.capacity;
+      document.getElementById('room-status').value = room.status;
+      document.getElementById('room-desc').value = room.description;
+      document.getElementById('room-amenities').value = room.amenities.join(', ');
+      document.getElementById('room-image').value = room.image;
+
+      const modal = document.getElementById('room-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeRoomModal() {
+      const modal = document.getElementById('room-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function saveRoomForm(e) {
+      e.preventDefault();
+      const editId = document.getElementById('edit-room-id').value;
+      const amenitiesRaw = document.getElementById('room-amenities').value;
+      const amenitiesArr = amenitiesRaw
+        ? amenitiesRaw.split(',').map(s => s.trim()).filter(Boolean)
+        : ['WiFi Fibra', 'Aire Acondicionado'];
+
+      const imageInput = document.getElementById('room-image').value.trim();
+      const defaultImg = 'https://images.unsplash.com/photo-1590490360182-c33d57733427?auto=format&fit=crop&w=900&q=80';
+
+      const payload = {
+        name: document.getElementById('room-name').value.trim(),
+        number: document.getElementById('room-number').value.trim(),
+        category: document.getElementById('room-category').value,
+        price: parseFloat(document.getElementById('room-price').value),
+        capacity: parseInt(document.getElementById('room-capacity').value, 10),
+        status: document.getElementById('room-status').value,
+        description: document.getElementById('room-desc').value.trim(),
+        amenities: amenitiesArr,
+        image: imageInput || defaultImg
+      };
+
+      if (editId) {
+        const idx = rooms.findIndex(r => r.id === editId);
+        if (idx !== -1) {
+          rooms[idx] = { ...rooms[idx], ...payload };
+          showToast(`Habitación #${payload.number} actualizada correctamente`, 'success');
+        }
+      } else {
+        rooms.push({
+          id: 'room-' + Date.now(),
+          size: '50 m²',
+          ...payload
+        });
+        showToast(`Habitación "${payload.name}" añadida al inventario`, 'success');
+      }
+
+      saveRooms();
+      closeRoomModal();
+      renderAll();
+    }
+
+    let pendingConfirmAction = null;
+
+    function openConfirmDialog(title, message, onConfirm) {
+      document.getElementById('confirm-dialog-title').textContent = title;
+      document.getElementById('confirm-dialog-message').textContent = message;
+      pendingConfirmAction = onConfirm;
+
+      const btn = document.getElementById('confirm-dialog-btn');
+      btn.onclick = () => {
+        if (typeof pendingConfirmAction === 'function') pendingConfirmAction();
+        closeConfirmDialog();
+      };
+
+      const modal = document.getElementById('confirm-dialog-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeConfirmDialog() {
+      const modal = document.getElementById('confirm-dialog-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      pendingConfirmAction = null;
+    }
+
+    function openResetModal() {
+      openConfirmDialog(
+        'Reiniciar Datos Demo',
+        'Se restaurarán las 6 habitaciones originales y las reservas de muestra iniciales. ¿Deseas continuar?',
+        () => {
+          rooms = JSON.parse(JSON.stringify(INITIAL_ROOMS));
+          bookings = JSON.parse(JSON.stringify(INITIAL_BOOKINGS));
+          saveRooms();
+          saveBookings();
+          renderAll();
+          showToast('Datos de demostración restaurados con éxito', 'success');
+        }
+      );
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+
+      const colors = {
+        success: 'bg-sage-900 text-white border-gold-500/40',
+        info: 'bg-white text-sage-900 border-stone-200',
+        error: 'bg-terracotta-500 text-white border-terracotta-600'
+      };
+      const icons = {
+        success: 'fa-circle-check text-gold-500',
+        info: 'fa-circle-info text-gold-600',
+        error: 'fa-circle-exclamation text-white'
+      };
+
+      toast.className = `pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-2xl shadow-xl border text-xs font-semibold transition-all duration-300 transform translate-y-2 opacity-0 ${colors[type] || colors.info}`;
+      toast.innerHTML = `
+        <i class="fa-solid ${icons[type] || icons.info} text-base"></i>
+        <span class="flex-1">${message}</span>
+      `;
+
+      container.appendChild(toast);
+      requestAnimationFrame(() => {
+        toast.classList.remove('translate-y-2', 'opacity-0');
+      });
+
+      setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-2');
+        setTimeout(() => toast.remove(), 300);
+      }, 3400);
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('search-checkin').value = getRelativeDate(1);
+      document.getElementById('search-checkout').value = getRelativeDate(3);
+
+      loadState();
+      switchRole(currentRole);
+    });
+  </script>
+</body>
+</html>
